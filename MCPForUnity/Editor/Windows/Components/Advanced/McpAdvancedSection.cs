@@ -139,12 +139,12 @@ namespace MCPForUnity.Editor.Windows.Components.Advanced
             if (screenshotsFolderOverride != null)
             {
                 screenshotsFolderOverride.tooltip = "Default folder for screenshots from manage_camera / manage_ui. " +
-                    "Project-relative (e.g. 'Assets/Screenshots' or 'Captures'). Empty = built-in default (Assets/Screenshots). " +
+                    "Project-relative or absolute. Empty = built-in default (Assets/Screenshots). " +
                     "Per-call 'output_folder' parameters always override this.";
                 screenshotsFolderOverride.SetValueWithoutNotify(ScreenshotPreferences.DefaultFolder);
             }
             if (browseScreenshotsFolderButton != null)
-                browseScreenshotsFolderButton.tooltip = "Pick a folder inside the project; the path is stored project-relative.";
+                browseScreenshotsFolderButton.tooltip = "Pick any screenshot folder; project folders are stored project-relative and external folders as absolute paths.";
             if (clearScreenshotsFolderButton != null)
                 clearScreenshotsFolderButton.tooltip = "Clear override and use the built-in default (Assets/Screenshots).";
             if (deploySourcePath != null)
@@ -533,7 +533,7 @@ namespace MCPForUnity.Editor.Windows.Components.Advanced
         {
             // Start the picker at the project's Assets/ since that's the most common target.
             string startDir = UnityEngine.Application.dataPath;
-            string picked = EditorUtility.OpenFolderPanel("Select Screenshots Folder (inside this project)", startDir, string.Empty);
+            string picked = EditorUtility.OpenFolderPanel("Select Screenshots Folder", startDir, string.Empty);
             if (string.IsNullOrEmpty(picked))
             {
                 return;
@@ -555,16 +555,9 @@ namespace MCPForUnity.Editor.Windows.Components.Advanced
                 return;
             }
 
-            if (!normalizedPicked.StartsWith(normalizedRoot, StringComparison.OrdinalIgnoreCase))
-            {
-                EditorUtility.DisplayDialog(
-                    "Folder Outside Project",
-                    $"The selected folder is outside the Unity project root.\n\nPicked: {normalizedPicked}\nProject: {projectRoot}\n\nPlease pick a folder inside the project.",
-                    "OK");
-                return;
-            }
-
-            string projectRelative = normalizedPicked.Substring(normalizedRoot.Length);
+            string projectRelative = normalizedPicked.StartsWith(normalizedRoot, StringComparison.OrdinalIgnoreCase)
+                ? normalizedPicked.Substring(normalizedRoot.Length)
+                : normalizedPicked;
 
             ScreenshotPreferences.DefaultFolder = projectRelative;
             screenshotsFolderOverride?.SetValueWithoutNotify(projectRelative);

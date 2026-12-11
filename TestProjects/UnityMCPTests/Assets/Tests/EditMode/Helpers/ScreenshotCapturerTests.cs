@@ -100,5 +100,14 @@ namespace MCPForUnityTests.Editor.Helpers
                     Directory.Delete(absolute, true);
             }
         }
+
+        [Test]
+        public void ResolveFolderAbsolute_AllowsAbsolutePathOutsideProject()
+        {
+            string folder = Path.Combine(Path.GetTempPath(), "MCPForUnity-ScreenshotCapturerTests");
+            string resolved = ScreenshotUtility.ResolveFolderAbsolute(folder);
+
+            Assert.AreEqual(Path.GetFullPath(folder).Replace('\\', '/').TrimEnd('/'), resolved);
+        }
     }
 }

@@ -16,7 +16,8 @@ namespace MCPForUnity.Editor.Helpers
 
         /// <summary>
         /// User-configured default folder, or empty string when unset.
-        /// Stored as a project-relative path (e.g. "Assets/Screenshots", "Captures").
+        /// Stored as a project-relative or absolute path (e.g. "Assets/Screenshots", "Captures",
+        /// or "D:/tmp/UnityScreenshots").
         /// </summary>
         public static string DefaultFolder
         {
@@ -36,7 +37,7 @@ namespace MCPForUnity.Editor.Helpers
 
         /// <summary>
         /// Resolves the effective folder: caller override → user pref → built-in default.
-        /// Returns a project-relative path string suitable for <see cref="ScreenshotUtility.ResolveFolderAbsolute"/>.
+        /// Returns a path string suitable for <see cref="ScreenshotUtility.ResolveFolderAbsolute"/>.
         /// </summary>
         public static string Resolve(string callerOverride)
         {

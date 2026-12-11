@@ -698,8 +698,9 @@ namespace MCPForUnity.Runtime.Helpers
 
         /// <summary>
         /// Resolves a folder spec (which may be project-relative like "Assets/Screenshots",
-        /// absolute, or null/empty) to an absolute filesystem path inside the project root.
-        /// Throws on traversal escape or absolute paths outside the project.
+        /// absolute, or null/empty) to an absolute filesystem path.
+        /// Relative paths are resolved from the project root. Absolute paths may point outside
+        /// the project so callers can keep captures out of the repository.
         /// </summary>
         public static string ResolveFolderAbsolute(string folderOverride)
         {
@@ -712,20 +713,6 @@ namespace MCPForUnity.Runtime.Helpers
                 : Path.Combine(projectRoot, requested);
 
             string fullFolder = Path.GetFullPath(combined).Replace('\\', '/').TrimEnd('/');
-            string normalizedRoot = projectRoot;
-
-            // Reject paths that escape the project root (case-insensitive on Windows, exact elsewhere).
-            var rootComparison = Application.platform == RuntimePlatform.WindowsEditor
-                ? StringComparison.OrdinalIgnoreCase
-                : StringComparison.Ordinal;
-            if (!fullFolder.Equals(normalizedRoot, rootComparison) &&
-                !fullFolder.StartsWith(normalizedRoot + "/", rootComparison))
-            {
-                throw new InvalidOperationException(
-                    $"Screenshot folder '{folderOverride}' resolves outside the Unity project root ('{fullFolder}'). " +
-                    $"Use a project-relative path (e.g. 'Assets/Screenshots' or 'Captures').");
-            }
-
             return fullFolder;
         }
 
